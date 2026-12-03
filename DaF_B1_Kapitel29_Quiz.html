@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaF B1 – Kapitel 29: Interessieren Sie sich für Politik?</title>
+  <style>
+    :root {
+      --paper-bg: #ede9dd;
+      --brand-blue: #0087c1;
+      --brand-blue-dark: #006b99;
+      --surface: rgba(255, 253, 249, 0.96);
+      --text: #222222;
+      --muted: #57534e;
+      --border: #d8d1c1;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --shadow: 0 10px 28px -6px rgba(45, 38, 26, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(230,225,215,0.3) 100%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 80px 80px 80px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Wasserzeichen (NUR in der Mitte, im Vordergrund) */
+    .watermark-mid {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 1000px;
+      height: 600px;
+      background-image: url('abs-logo.jpeg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Vertikale Schrift und Linien */
+    .margin-rail-left, .margin-rail-right {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: stretch;
+      z-index: 15;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .margin-rail-text {
+      writing-mode: vertical-rl;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #000000;
+      white-space: nowrap;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .margin-rail-line {
+      width: 3px;
+      background-color: var(--brand-blue);
+      border-radius: 999px;
+    }
+
+    /* Links: Erst Schrift, dann Linie */
+    .margin-rail-left { left: 25px; }
+    .margin-rail-left .margin-rail-text {
+      transform: rotate(180deg);
+      margin-right: 8px;
+    }
+
+    /* Rechts: Erst Linie, dann Schrift */
+    .margin-rail-right { right: 25px; }
+    .margin-rail-right .margin-rail-text {
+      margin-left: 8px;
+    }
+
+    .book-shell {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo-area { display: flex; align-items: center; gap: 1rem; }
+    .logo-area img { height: 60px; width: auto; object-fit: contain; }
+    
+    .title-area h1 { font-size: 1.3rem; margin: 0; color: #1e293b; }
+    .title-area .badge { display: inline-block; font-size: 0.75rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 2px 10px; border-radius: 99px; margin-bottom: 6px; border: 1px solid rgba(0,135,193,0.25); }
+    
+    .header-right { display: flex; align-items: center; gap: 15px; }
+    
+    .qr-container { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .qr-container img { width: 55px; height: 55px; border: 1px solid var(--border); border-radius: 8px; padding: 3px; background: white; object-fit: contain; }
+
+    .score-area { text-align: right; background: #f9f8f4; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border); }
+    .score-area .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: bold; }
+    .score-area .val { font-size: 1.3rem; font-weight: 800; color: #1e293b; }
+    .score-area .val span.ok { color: var(--ok); }
+    .reset-btn { margin-top: 6px; background: white; border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; width: 100%; font-weight: bold; color: var(--muted); transition: 0.2s; }
+    .reset-btn:hover { background: #f0f0f0; }
+
+    /* Rubriken Filter */
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+    .cat-btn { padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #f4f1e8; color: #1e293b; transition: 0.2s; }
+    .cat-btn:hover { background: #e6e0d1; }
+    .cat-btn.active { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+
+    /* Frage */
+    .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .q-num { font-size: 0.9rem; font-weight: bold; background: #1e293b; color: white; padding: 6px 12px; border-radius: 8px; }
+    .q-cat { font-size: 0.9rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 6px 12px; border-radius: 8px; }
+    
+    .q-text { font-size: 1.4rem; font-weight: 700; color: #1e293b; margin: 0 0 2rem 0; line-height: 1.4; }
+
+    /* Audio Box */
+    .audio-box { background: #f9f8f4; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 2rem; }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .audio-btn { padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: #1e293b; transition: 0.2s; }
+    .audio-btn:hover { background: #f4f1e8; }
+    .audio-btn.primary { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+    .audio-btn.primary:hover { background: var(--brand-blue-dark); }
+    .transcript { margin-top: 12px; padding: 16px; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; white-space: pre-wrap; color: #333; display: none; }
+
+    /* Optionen */
+    .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 2rem; }
+    .opt-btn { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); background: white; text-align: left; cursor: pointer; font-size: 1.05rem; color: #1e293b; transition: all 0.2s; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--brand-blue); background: rgba(0,135,193,0.05); transform: translateX(4px); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #f4f1e8; border: 1px solid var(--border); font-size: 1rem; font-weight: bold; flex-shrink: 0; }
+    
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); font-weight: bold; }
+    .opt-btn.correct .opt-letter { background: var(--ok); color: white; border-color: var(--ok); }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err); }
+    .opt-btn.wrong .opt-letter { background: var(--err); color: white; border-color: var(--err); }
+    .opt-btn.disabled { opacity: 0.5; background: #f4f1e8; }
+
+    /* Feedback */
+    .feedback { padding: 20px; border-radius: 12px; font-size: 1rem; margin-bottom: 2rem; }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+    .feedback.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err); }
+    .feedback .head { font-weight: bold; margin-bottom: 6px; font-size: 1.1rem; }
+    .feedback .desc { color: #333; }
+
+    /* Weiter Button */
+    .next-btn-container { display: flex; justify-content: flex-end; }
+    .btn-next { padding: 14px 40px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; background: var(--brand-blue); color: white; border: none; transition: background 0.2s; display: none; }
+    .btn-next:hover { background: var(--brand-blue-dark); }
+
+    /* Footer (Adresse unten) */
+    .fixed-bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(237, 233, 221, 0.95);
+      backdrop-filter: blur(4px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      z-index: 25;
+    }
+
+    /* Ergebnisse */
+    .result-screen { text-align: center; padding: 4rem 1rem; display: none; }
+    .result-screen h2 { font-size: 2.5rem; color: var(--brand-blue-dark); margin-bottom: 1rem; }
+    .result-screen p { font-size: 1.3rem; margin-bottom: 2rem; }
+    .result-screen .btn-next { display: inline-block; }
+
+    @media (max-width: 900px) {
+      body { padding: 10px 35px 80px 35px; }
+      .margin-rail-left { left: 5px; }
+      .margin-rail-right { right: 5px; }
+      .margin-rail-text { font-size: 0.55rem; }
+      .paper-card { padding: 1.5rem; }
+      .q-text { font-size: 1.2rem; }
+      .opt-btn { padding: 12px; font-size: 0.95rem; }
+      .logo-area img { height: 40px; }
+      .header-right { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Wasserzeichen (Nur Mitte, Vordergrund) -->
+  <div class="watermark-mid"></div>
+
+  <!-- Linke Seite: Erst Schrift, dann Linie -->
+  <div class="margin-rail-left" aria-hidden="true">
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+    <span class="margin-rail-line"></span>
+  </div>
+
+  <!-- Rechte Seite: Erst Linie, dann Schrift -->
+  <div class="margin-rail-right" aria-hidden="true">
+    <span class="margin-rail-line"></span>
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+  </div>
+
+  <div class="book-shell">
+    <!-- Header -->
+    <header class="paper-card" id="main-header">
+      <div class="header-top">
+        <div class="logo-area">
+          <img src="abs-logo.jpeg" alt="ABS Logo">
+          <div class="title-area">
+            <div class="badge">DaF kompakt neu B1 • Kapitel 29</div>
+            <h1>Interessieren Sie sich für Politik?</h1>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- QR Code oben links vom Punkte Feld -->
+          <div class="qr-container">
+            <a href="https://instagram.com/abs.sprachzentrum" target="_blank">
+              <img src="qr-code.png" alt="QR Code Instagram">
+            </a>
+          </div>
+          
+          <div class="score-area">
+            <div class="label">Punkte / Max.</div>
+            <div class="val"><span id="score-val" class="ok">0</span> / <span id="max-score-val">65</span></div>
+            <button id="reset-btn" class="reset-btn">Neu starten</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Rubriken Filter -->
+      <div id="category-tabs" class="categories"></div>
+    </header>
+
+    <!-- Fragen Container -->
+    <main id="quiz-container" class="paper-card">
+      <div id="question-view">
+        <div class="question-header">
+          <span class="q-num" id="q-num">Frage 1 / 65</span>
+          <span class="q-cat" id="q-cat">Kategorie</span>
+        </div>
+        
+        <h2 class="q-text" id="q-text">Frage Text...</h2>
+        
+        <div id="audio-container"></div>
+        
+        <div class="options" id="options-container"></div>
+        
+        <div id="feedback-container"></div>
+        
+        <div class="next-btn-container">
+          <button id="next-btn" class="btn-next">Weiter</button>
+        </div>
+      </div>
+
+      <!-- Ergebnis Ansicht -->
+      <div id="result-view" class="result-screen">
+        <h2>Quiz beendet!</h2>
+        <p>Du hast <strong id="final-score">0</strong> von <span id="final-max">65</span> Punkten erreicht.</p>
+        <button class="btn-next" onclick="location.reload()">Nochmal versuchen</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer (Adresse unten) -->
+  <div class="fixed-bottom-bar">
+    © ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra
+  </div>
+
+  <script>
+    const CATEGORIES = ["Alle Rubriken", "Hörverstehen", "Leseverstehen", "Grammatik", "Wortschatz", "Lückentext"];
+
+    const QUESTIONS = [
+      // --- HÖRVERSTEHEN (15 Fragen) ---
+      { id: 1, category: "Hörverstehen", prompt: "Hören Sie die Führung im Bundestag. Worüber informierte man 1918 vom Reichstag aus?", audioText: "Führer: 1918 informierte man vom Reichstag aus über die neu gegründete Republik.", transcript: "Führer: 1918 informierte man vom Reichstag aus über die neu gegründete Republik.", options: ["Über die Nationalsozialisten", "Über die neu gegründete Republik", "Über ein zerstörerisches Feuer", "Über den Krieg"], correctIndex: 1, explanation: "1918 informierte man über die neu gegründete Republik." },
+      { id: 2, category: "Hörverstehen", prompt: "Seit wann tagt der Deutsche Bundestag im Reichstagsgebäude?", audioText: "Führer: Der Deutsche Bundestag ist seit 1999 im Reichstagsgebäude.", transcript: "Führer: Der Deutsche Bundestag ist seit 1999 im Reichstagsgebäude.", options: ["Seit 1979", "Seit 1989", "Seit 1999", "Seit 1918"], correctIndex: 2, explanation: "Seit 1999 tagt der Bundestag im Reichstagsgebäude." },
+      { id: 3, category: "Hörverstehen", prompt: "Wie viele Abgeordnete hat der Bundestag aktuell?", audioText: "Führer: Der Bundestag hat aktuell 630 Abgeordnete.", transcript: "Führer: Der Bundestag hat aktuell 630 Abgeordnete.", options: ["598", "620", "630", "709"], correctIndex: 2, explanation: "Aktuell hat der Bundestag 630 Abgeordnete." },
+      { id: 4, category: "Hörverstehen", prompt: "Was können Besucher an bestimmten Tagen tun?", audioText: "Führer: Besucher können an bestimmten Tagen auch die Reichstagskuppel besichtigen.", transcript: "Führer: Besucher können an bestimmten Tagen auch die Reichstagskuppel besichtigen.", options: ["Den Plenarsaal besuchen", "Mit Abgeordneten sprechen", "Die Reichstagskuppel besichtigen", "Im Büro des Kanzlers sitzen"], correctIndex: 2, explanation: "Besucher können die Reichstagskuppel besichtigen." },
+      { id: 5, category: "Hörverstehen", prompt: "Woraus besteht die Kuppel des Bundestages?", audioText: "Führer: Die Kuppel des Bundestages besteht aus Glas und Stahl.", transcript: "Führer: Die Kuppel des Bundestages besteht aus Glas und Stahl.", options: ["Aus Stein", "Aus Glas und Stahl", "Aus Holz", "Aus Beton"], correctIndex: 1, explanation: "Die Kuppel besteht aus Glas und Stahl." },
+      { id: 6, category: "Hörverstehen", prompt: "Statement 1: Sympathisiert Person 1 wegen der Familienpolitik mit der SPD?", audioText: "Person 1: Ich sympathisiere mit der SPD, weil mir ihre Familienpolitik gefällt.", transcript: "Person 1: Ich sympathisiere mit der SPD, weil mir ihre Familienpolitik gefällt.", options: ["Richtig", "Falsch", "Nicht im Text", "Teilweise richtig"], correctIndex: 0, explanation: "Person 1 sagt: „Ich sympathisiere mit der SPD, weil mir ihre Familienpolitik gefällt.“" },
+      { id: 7, category: "Hörverstehen", prompt: "Statement 2: Unterstützt Person 2 die Grünen ohne Ausnahme?", audioText: "Person 2: Ich unterstütze die Grünen, aber nicht in allen Punkten. Manche Sachen sehe ich anders.", transcript: "Person 2: Ich unterstütze die Grünen, aber nicht in allen Punkten. Manche Sachen sehe ich anders.", options: ["Richtig", "Falsch", "Nicht im Text", "Teilweise richtig"], correctIndex: 1, explanation: "Person 2 unterstützt die Grünen NICHT ohne Ausnahme („aber nicht in allen Punkten“)." },
+      { id: 8, category: "Hörverstehen", prompt: "Statement 3: Hat Person 3 kein Vertrauen mehr zu den großen Volksparteien?", audioText: "Person 3: Ich habe kein Vertrauen mehr zu den großen Volksparteien. Sie machen nur Politik für die Reichen.", transcript: "Person 3: Ich habe kein Vertrauen mehr zu den großen Volksparteien. Sie machen nur Politik für die Reichen.", options: ["Richtig", "Falsch", "Nicht im Text", "Teilweise richtig"], correctIndex: 0, explanation: "Person 3 sagt: „Ich habe kein Vertrauen mehr zu den großen Volksparteien.“" },
+      { id: 9, category: "Hörverstehen", prompt: "AStA-Diskussion: Wer unterstützt wichtige Prinzipien wie Solidarität und Demokratie?", audioText: "Anastasia: Der AStA unterstützt wichtige Prinzipien wie Solidarität und Demokratie. Das ist mir wichtig.", transcript: "Anastasia: Der AStA unterstützt wichtige Prinzipien wie Solidarität und Demokratie. Das ist mir wichtig.", options: ["Anastasia", "Sabrina", "Malte", "Niemand"], correctIndex: 0, explanation: "Anastasia sagt: „Der AStA unterstützt wichtige Prinzipien wie Solidarität und Demokratie.“" },
+      { id: 10, category: "Hörverstehen", prompt: "AStA-Diskussion: Wer sagt, das Wichtigste ist die Leistung der Studierenden?", audioText: "Malte: Das Wichtigste ist die Leistung der Studierenden. Dafür muss der AStA sich einsetzen.", transcript: "Malte: Das Wichtigste ist die Leistung der Studierenden. Dafür muss der AStA sich einsetzen.", options: ["Anastasia", "Sabrina", "Malte", "Niemand"], correctIndex: 2, explanation: "Malte sagt: „Das Wichtigste ist die Leistung der Studierenden.“" },
+      { id: 11, category: "Hörverstehen", prompt: "AStA-Diskussion: Wer sagt, in einer Gesellschaft müssen alle Menschen gleichberechtigt sein?", audioText: "Sabrina: In einer Gesellschaft müssen alle Menschen gleichberechtigt sein. Dafür müssen wir kämpfen.", transcript: "Sabrina: In einer Gesellschaft müssen alle Menschen gleichberechtigt sein. Dafür müssen wir kämpfen.", options: ["Anastasia", "Sabrina", "Malte", "Niemand"], correctIndex: 1, explanation: "Sabrina sagt: „In einer Gesellschaft müssen alle Menschen gleichberechtigt sein.“" },
+      { id: 12, category: "Hörverstehen", prompt: "AStA-Diskussion: Wer sagt, Studierende sollten sich für gesellschaftliche Themen einsetzen?", audioText: "Anastasia: Studierende sollten sich für gesellschaftliche Themen einsetzen und sich einmischen. Das ist wichtig.", transcript: "Anastasia: Studierende sollten sich für gesellschaftliche Themen einsetzen und sich einmischen. Das ist wichtig.", options: ["Anastasia", "Sabrina", "Malte", "Niemand"], correctIndex: 0, explanation: "Anastasia sagt: „Studierende sollten sich für gesellschaftliche Themen einsetzen und sich einmischen.“" },
+      { id: 13, category: "Hörverstehen", prompt: "AStA-Diskussion: Wer sagt, Hochschulpolitik und Allgemeinpolitik gehören zusammen?", audioText: "Malte: Ich finde, Hochschulpolitik und Allgemeinpolitik gehören zusammen. Man kann das nicht trennen.", transcript: "Malte: Ich finde, Hochschulpolitik und Allgemeinpolitik gehören zusammen. Man kann das nicht trennen.", options: ["Anastasia", "Sabrina", "Malte", "Niemand"], correctIndex: 2, explanation: "Malte sagt: „Hochschulpolitik und Allgemeinpolitik gehören zusammen.“" },
+      { id: 14, category: "Hörverstehen", prompt: "AStA-Diskussion: Wer sagt, für eine Demonstration muss es immer einen realen Grund geben?", audioText: "Sabrina: Für eine Demonstration muss es immer einen realen Grund geben. Man kann nicht einfach so demonstrieren.", transcript: "Sabrina: Für eine Demonstration muss es immer einen realen Grund geben. Man kann nicht einfach so demonstrieren.", options: ["Anastasia", "Sabrina", "Malte", "Niemand"], correctIndex: 1, explanation: "Sabrina sagt: „Für eine Demonstration muss es immer einen realen Grund geben.“" },
+      { id: 15, category: "Hörverstehen", prompt: "Was ist der AStA?", audioText: "Sprecher: Der AStA ist der Allgemeine Studierendenausschuss.", transcript: "Sprecher: Der AStA ist der Allgemeine Studierendenausschuss.", options: ["Ein politisches Gremium der Studierenden", "Ein Gebäude der Uni", "Ein Fachbereich", "Ein Professor"], correctIndex: 0, explanation: "Der AStA ist der Allgemeine Studierendenausschuss, ein politisches Gremium der Studierenden." },
+
+      // --- LESEVERSTEHEN (15 Fragen) ---
+      { id: 16, category: "Leseverstehen", prompt: "Situation 1: Was ist politisches Handeln?", options: ["Eine Diskussion über aktuelle Themen und Parteien", "Ein privates Gespräch über das Wetter", "Ein Einkauf im Supermarkt", "Ein Kinobesuch"], correctIndex: 0, explanation: "Die Diskussion über gesellschaftliche Themen und Parteien ist politisches Handeln." },
+      { id: 17, category: "Leseverstehen", prompt: "Situation 2: Was zeigt die Mutter mit den Puppen?", options: ["Dass sie Geschlechterrollen hinterfragt", "Dass sie keine Puppen mag", "Dass sie ihrem Sohn etwas beibringen will", "Dass sie keine Zeit hat"], correctIndex: 0, explanation: "Die Mutter gibt ihrem Sohn Puppen und sagt: „Manchen kann das komisch vorkommen, aber ich finde es völlig in Ordnung.“ Das hinterfragt Geschlechterrollen." },
+      { id: 18, category: "Leseverstehen", prompt: "Situation 3: Was machen die Studierenden auf dem Campus?", options: ["Ein Open-Air-Konzert für Flüchtlinge und Obdachlose", "Eine Prüfung", "Eine Vorlesung", "Ein Fußballspiel"], correctIndex: 0, explanation: "Sie organisieren ein Open-Air-Konzert, um Geld für Flüchtlinge und Obdachlose zu sammeln." },
+      { id: 19, category: "Leseverstehen", prompt: "Situation 4: Was planen die Studierenden gegen die gekürzten Fristen?", options: ["Eine Protestaktion", "Eine Party", "Eine Prüfung", "Ein Treffen mit dem Professor"], correctIndex: 0, explanation: "Sie planen eine Protestaktion gegen die Kürzung der Fristen." },
+      { id: 20, category: "Leseverstehen", prompt: "Situation 5: Was machen die Politiker nach den Überschwemmungen?", options: ["Sie fahren hin und sprechen mit den Betroffenen", "Sie bleiben zu Hause", "Sie schicken Geld", "Sie bauen neue Häuser"], correctIndex: 0, explanation: "Eine Gruppe von Politikern fährt hin und spricht mit den betroffenen Menschen." },
+      { id: 21, category: "Leseverstehen", prompt: "Situation 6: Was macht der Künstler?", options: ["Er äußert sich mit Kunstwerken zu umstrittenen Themen", "Er malt nur Landschaften", "Er verkauft seine Bilder", "Er macht Musik"], correctIndex: 0, explanation: "Der Künstler äußert sich mit seinen Kunstwerken zu umstrittenen gesellschaftlichen Themen." },
+      { id: 22, category: "Leseverstehen", prompt: "Umfrage: Wofür engagiert sich Sabrina (22, Ethnologie)?", options: ["Gegen Massentierhaltung, für weniger Fleischkonsum", "Für mehr BAfög", "Für Gleichberechtigung", "Für bezahlbaren Wohnraum"], correctIndex: 0, explanation: "Sabrina sagt: „Ich finde die moderne Massentierhaltung schlimm... verzichte ich auf tierische Produkte und organisiere Aktionen...“" },
+      { id: 23, category: "Leseverstehen", prompt: "Umfrage: Was will Paul (23, Politikwissenschaften)?", options: ["Ein Gesetz gegen Lohnungleichheit", "Mehr BAfög", "Bessere Wohnungen", "Mehr Fleischkonsum"], correctIndex: 0, explanation: "Paul sagt: „... verdienen Frauen oft immer noch weniger als Männer, und das finde ich ungerecht. Ich engagiere mich in einer Partei und trete für ein Gesetz ein...“" },
+      { id: 24, category: "Leseverstehen", prompt: "Umfrage: Warum interessiert sich Stephan (25, Anglistik) nicht für Politik?", options: ["Weil die Wirtschaft die Gesetze regelt und sich nichts ändert", "Weil er keine Zeit hat", "Weil er die Parteien nicht kennt", "Weil er im Ausland lebt"], correctIndex: 0, explanation: "Stephan sagt: „Die Wirtschaft regelt die Gesetze, nicht die Politik. Deshalb interessiere ich mich auch nicht dafür, denn es verändert ohnehin nichts.“" },
+      { id: 25, category: "Leseverstehen", prompt: "Staatsorgane: Wo arbeiten die Abgeordneten?", options: ["Im Bundestag", "Im Bundesrat", "Beim Bundespräsidenten", "Beim Bundeskanzler"], correctIndex: 0, explanation: "Im Text steht: „Hier arbeiten die Abgeordneten. Sie repräsentieren die einzelnen Parteien...“ (Bundestag)." },
+      { id: 26, category: "Leseverstehen", prompt: "Staatsorgane: Wer wird für 5 Jahre gewählt?", options: ["Der Bundespräsident", "Der Bundeskanzler", "Die Abgeordneten", "Der Bundesrat"], correctIndex: 0, explanation: "Im Text steht: „Die Amtszeit dauert fünf Jahre...“ (Bundespräsident)." },
+      { id: 27, category: "Leseverstehen", prompt: "Staatsorgane: Wer ist der Regierungschef?", options: ["Der Bundeskanzler", "Der Bundespräsident", "Der Bundestagspräsident", "Der Bundesratspräsident"], correctIndex: 0, explanation: "Im Text steht: „Hier arbeitet der Regierungschef/die Regierungschefin...“ (Bundeskanzler)." },
+      { id: 28, category: "Leseverstehen", prompt: "Staatsorgane: Wer vertritt die Bundesländer?", options: ["Der Bundesrat", "Der Bundestag", "Der Bundespräsident", "Der Bundeskanzler"], correctIndex: 0, explanation: "Im Text steht: „Hier sind alle Bundesländer vertreten.“ (Bundesrat)." },
+      { id: 29, category: "Leseverstehen", prompt: "Parteien: Welche Parteien sind im Bundestag vertreten?", options: ["CDU/CSU, SPD, Grüne, FDP, Linke", "Nur CDU und SPD", "Nur SPD und Grüne", "CDU/CSU, SPD, Grüne, FDP, Linke, AfD"], correctIndex: 0, explanation: "Im Text steht: „Im Deutschen Bundestag sind aktuell 5 Parteien vertreten.“ (CDU/CSU, SPD, Grüne, FDP, Linke)." },
+      { id: 30, category: "Leseverstehen", prompt: "Wahlen: Was ist die Erststimme?", options: ["Die Direktwahl einer Person in einem Wahlkreis", "Die Wahl einer Partei", "Die Wahl des Bundespräsidenten", "Die Wahl des Kanzlers"], correctIndex: 0, explanation: "Im Text steht: „Mit der Erststimme wählen sie direkt eine konkrete Person in einem der 299 Wahlkreise.“" },
+
+      // --- GRAMMATIK (20 Fragen) ---
+      { id: 31, category: "Grammatik", prompt: "manch-/einig-: „___ Studierende interessieren sich für Politik.“", options: ["Manche", "Manch", "Manches", "Manchem"], correctIndex: 0, explanation: "Plural: Manche Studierende." },
+      { id: 32, category: "Grammatik", prompt: "manch-/einig-: „___ haben kein Vertrauen in die Politik.“", options: ["Einige", "Einig", "Einiges", "Einigem"], correctIndex: 0, explanation: "Plural: Einige (Menschen)." },
+      { id: 33, category: "Grammatik", prompt: "manch-/einig-: „Ich habe ___ Fragen.“", options: ["einige", "einig", "einiges", "einigem"], correctIndex: 0, explanation: "Plural Akkusativ: einige Fragen." },
+      { id: 34, category: "Grammatik", prompt: "manch-/einig-: „___ Mal ist es schwierig.“", options: ["Manches", "Manche", "Manch", "Manchem"], correctIndex: 0, explanation: "Neutrum: Manches Mal." },
+      { id: 35, category: "Grammatik", prompt: "manch-/einig-: Welche Endungen haben sie?", options: ["Wie der bestimmte Artikel", "Wie der unbestimmte Artikel", "Keine Endungen", "Immer -e"], correctIndex: 0, explanation: "Die Endungen von „manch-“ und „einig-“ sind wie beim bestimmten Artikel." },
+      { id: 36, category: "Grammatik", prompt: "je...desto: „Je mehr Stimmen, ___ mehr Sitze.“", options: ["desto", "umso", "je", "als"], correctIndex: 0, explanation: "„Je ... desto“ ist die feste Verbindung." },
+      { id: 37, category: "Grammatik", prompt: "je...desto: „Je früher, ___ besser.“", options: ["desto", "umso", "je", "als"], correctIndex: 0, explanation: "„Je ... desto“." },
+      { id: 38, category: "Grammatik", prompt: "je...desto: Wo steht „je“?", options: ["Position 1 im Nebensatz", "Position 2 im Hauptsatz", "Am Satzende", "Position 1 im Hauptsatz"], correctIndex: 0, explanation: "„Je“ steht auf Position 1 des Nebensatzes." },
+      { id: 39, category: "Grammatik", prompt: "je...desto: Wo steht „desto“?", options: ["Position 1 im Hauptsatz", "Position 1 im Nebensatz", "Position 2 im Hauptsatz", "Am Satzende"], correctIndex: 0, explanation: "„desto“ steht auf Position 1 des Hauptsatzes, das Verb auf Position 2." },
+      { id: 40, category: "Grammatik", prompt: "je...desto: Was drückt es aus?", options: ["Ein Verhältnis", "Einen Grund", "Einen Gegensatz", "Eine Zeit"], correctIndex: 0, explanation: "„Je ... desto“ drückt ein Verhältnis aus." },
+      { id: 41, category: "Grammatik", prompt: "Passiv: „Die Gesetze ___ vom Bundestag beschlossen.“", options: ["werden", "wird", "wurden", "wurde"], correctIndex: 0, explanation: "Plural Präsens Passiv: werden beschlossen." },
+      { id: 42, category: "Grammatik", prompt: "Passiv: „Der Bundespräsident ___ für 5 Jahre gewählt.“", options: ["wird", "werden", "wurde", "wurden"], correctIndex: 0, explanation: "Singular Präsens Passiv: wird gewählt." },
+      { id: 43, category: "Grammatik", prompt: "Relativsatz: „Das ist der Politiker, ___ ich gewählt habe.“", options: ["den", "der", "dem", "die"], correctIndex: 0, explanation: "Relativpronomen Maskulinum Akkusativ: den." },
+      { id: 44, category: "Grammatik", prompt: "Relativsatz: „Die Partei, ___ ich unterstütze, ist die SPD.“", options: ["die", "der", "den", "dem"], correctIndex: 0, explanation: "Relativpronomen Femininum Akkusativ: die." },
+      { id: 45, category: "Grammatik", prompt: "Konnektor: „Ich interessiere mich für Politik, ___ ich etwas verändern will.“", options: ["weil", "denn", "deshalb", "obwohl"], correctIndex: 0, explanation: "Nebensatz mit „weil“ (Grund)." },
+      { id: 46, category: "Grammatik", prompt: "Konnektor: „Er engagiert sich, ___ er wenig Zeit hat.“", options: ["obwohl", "weil", "denn", "deshalb"], correctIndex: 0, explanation: "Nebensatz mit „obwohl“ (Gegengrund)." },
+      { id: 47, category: "Grammatik", prompt: "Konnektor: „Entweder man engagiert sich, ___ man lässt es.“", options: ["oder", "und", "aber", "sondern"], correctIndex: 0, explanation: "„entweder ... oder“." },
+      { id: 48, category: "Grammatik", prompt: "Konnektor: „Nicht nur die Politik, ___ auch die Wirtschaft ist wichtig.“", options: ["sondern auch", "aber auch", "und auch", "oder auch"], correctIndex: 0, explanation: "„nicht nur ... sondern auch“." },
+      { id: 49, category: "Grammatik", prompt: "manch-/einig-: „___ Leute sagen, Politik sei langweilig.“", options: ["Manche", "Manch", "Manches", "Manchem"], correctIndex: 0, explanation: "Plural: Manche Leute." },
+      { id: 50, category: "Grammatik", prompt: "je...desto: „Je älter man wird, ___ mehr interessiert man sich oft für Politik.“", options: ["desto", "umso", "je", "als"], correctIndex: 0, explanation: "„Je ... desto“." },
+
+      // --- WORTSCHATZ (10 Fragen) ---
+      { id: 51, category: "Wortschatz", prompt: "Was ist der Bundestag?", options: ["Das deutsche Parlament", "Die Vertretung der Länder", "Der Regierungschef", "Das Staatsoberhaupt"], correctIndex: 0, explanation: "Der Bundestag ist das deutsche Parlament." },
+      { id: 52, category: "Wortschatz", prompt: "Was ist der Bundesrat?", options: ["Die Vertretung der Bundesländer", "Das Parlament", "Der Regierungschef", "Das Staatsoberhaupt"], correctIndex: 0, explanation: "Der Bundesrat vertritt die Interessen der Bundesländer." },
+      { id: 53, category: "Wortschatz", prompt: "Was ist eine Koalition?", options: ["Ein Zusammenschluss von Parteien", "Eine Wahl", "Ein Gesetz", "Ein Ministerium"], correctIndex: 0, explanation: "Eine Koalition ist ein Bündnis von Parteien zur Regierungsbildung." },
+      { id: 54, category: "Wortschatz", prompt: "Was ist die 5-Prozent-Klausel?", options: ["Eine Partei braucht mindestens 5% der Stimmen für den Bundestag", "Man muss 5% Steuern zahlen", "Es gibt 5% Rabatt", "5% der Abgeordneten sind unabhängig"], correctIndex: 0, explanation: "Die 5-Prozent-Klausel legt fest, dass eine Partei mindestens 5% der Zweitstimmen benötigt, um in den Bundestag einzuziehen." },
+      { id: 55, category: "Wortschatz", prompt: "Was ist ein Wahlkreis?", options: ["Ein geografisches Gebiet für die Wahl", "Ein Wahllokal", "Eine Partei", "Ein Kandidat"], correctIndex: 0, explanation: "Ein Wahlkreis ist ein geografisch abgegrenztes Gebiet, in dem Abgeordnete direkt gewählt werden." },
+      { id: 56, category: "Wortschatz", prompt: "Was ist die Erststimme?", options: ["Die Direktwahl einer Person", "Die Wahl einer Partei", "Die Wahl des Bundespräsidenten", "Die Wahl des Kanzlers"], correctIndex: 0, explanation: "Mit der Erststimme wählt man direkt eine Person im Wahlkreis." },
+      { id: 57, category: "Wortschatz", prompt: "Was ist die Zweitstimme?", options: ["Die Wahl einer Partei", "Die Direktwahl einer Person", "Die Wahl des Bundespräsidenten", "Die Wahl des Kanzlers"], correctIndex: 0, explanation: "Mit der Zweitstimme wählt man eine Partei." },
+      { id: 58, category: "Wortschatz", prompt: "Was ist politisches Engagement?", options: ["Sich für gesellschaftliche Themen einsetzen", "Nur wählen gehen", "Sich nicht interessieren", "Nur demonstrieren"], correctIndex: 0, explanation: "Politisches Engagement bedeutet, sich aktiv für gesellschaftliche Themen einzusetzen." },
+      { id: 59, category: "Wortschatz", prompt: "Was ist der AStA?", options: ["Der Allgemeine Studierendenausschuss", "Ein Fachbereich", "Ein Professor", "Ein Gebäude"], correctIndex: 0, explanation: "Der AStA ist der Allgemeine Studierendenausschuss." },
+      { id: 60, category: "Wortschatz", prompt: "Was ist eine Petition?", options: ["Eine Bittschrift an den Bundestag", "Ein Gesetz", "Eine Wahl", "Eine Partei"], correctIndex: 0, explanation: "Eine Petition ist eine Bittschrift an den Bundestag oder eine andere Behörde." },
+
+      // --- LÜCKENTEXT (5 Fragen) ---
+      { id: 61, category: "Lückentext", prompt: "Ergänzen Sie: „___ Studenten engagieren sich im AStA.“", options: ["Einige", "Einig", "Einiges", "Einigem"], correctIndex: 0, explanation: "Plural: Einige Studenten." },
+      { id: 62, category: "Lückentext", prompt: "Ergänzen Sie: „Je mehr man sich engagiert, ___ mehr erreicht man.“", options: ["desto", "umso", "je", "als"], correctIndex: 0, explanation: "„Je ... desto“." },
+      { id: 63, category: "Lückentext", prompt: "Ergänzen Sie: „Die Kuppel besteht aus Glas und ___ .“", options: ["Stahl", "Stein", "Holz", "Beton"], correctIndex: 0, explanation: "Die Kuppel besteht aus Glas und Stahl." },
+      { id: 64, category: "Lückentext", prompt: "Ergänzen Sie: „Der Bundestag hat ___ Abgeordnete.“", options: ["630", "598", "620", "709"], correctIndex: 0, explanation: "Aktuell hat der Bundestag 630 Abgeordnete." },
+      { id: 65, category: "Lückentext", prompt: "Ergänzen Sie: „Manche finden, dass politisches ___ wichtig ist.“", options: ["Engagement", "Interesse", "Wissen", "Verständnis"], correctIndex: 0, explanation: "Politisches Engagement ist wichtig." }
+    ];
+
+    let activeCategory = "Alle Rubriken";
+    let filteredQuestions = [...QUESTIONS];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const categoryTabsEl = document.getElementById("category-tabs");
+    const qNumEl = document.getElementById("q-num");
+    const qCatEl = document.getElementById("q-cat");
+    const qTextEl = document.getElementById("q-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackContainer = document.getElementById("feedback-container");
+    const nextBtn = document.getElementById("next-btn");
+    const audioContainer = document.getElementById("audio-container");
+    const scoreValEl = document.getElementById("score-val");
+    const maxScoreValEl = document.getElementById("max-score-val");
+    const questionView = document.getElementById("question-view");
+    const resultView = document.getElementById("result-view");
+    const finalScoreEl = document.getElementById("final-score");
+    const finalMaxEl = document.getElementById("final-max");
+
+    function renderCategories() {
+      categoryTabsEl.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const count = cat === "Alle Rubriken" ? QUESTIONS.length : QUESTIONS.filter(q => q.category === cat).length;
+        const btn = document.createElement("button");
+        btn.className = "cat-btn " + (activeCategory === cat ? "active" : "");
+        btn.textContent = `${cat} (${count})`;
+        btn.onclick = () => {
+          activeCategory = cat;
+          filterQuestions();
+          renderCategories();
+        };
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function filterQuestions() {
+      if (activeCategory === "Alle Rubriken") {
+        filteredQuestions = [...QUESTIONS];
+      } else {
+        filteredQuestions = QUESTIONS.filter(q => q.category === activeCategory);
+      }
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      renderQuestion();
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function playAudio(text) {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "de-DE";
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderQuestion() {
+      if (currentIndex >= filteredQuestions.length) {
+        showResult();
+        return;
+      }
+
+      answered = false;
+      const q = filteredQuestions[currentIndex];
+
+      qNumEl.textContent = `Frage ${currentIndex + 1} / ${filteredQuestions.length}`;
+      qCatEl.textContent = q.category;
+      qTextEl.textContent = q.prompt;
+
+      audioContainer.innerHTML = "";
+      if (q.audioText && q.transcript) {
+        const audioBox = document.createElement("div");
+        audioBox.className = "audio-box";
+        
+        const ctrl = document.createElement("div");
+        ctrl.className = "audio-controls";
+        
+        const listenBtn = document.createElement("button");
+        listenBtn.className = "audio-btn primary";
+        listenBtn.textContent = "Hören";
+        listenBtn.onclick = () => playAudio(q.audioText);
+        
+        const transBtn = document.createElement("button");
+        transBtn.className = "audio-btn";
+        transBtn.textContent = "Transkript anzeigen";
+        
+        const transDiv = document.createElement("div");
+        transDiv.className = "transcript";
+        transDiv.textContent = q.transcript;
+        
+        transBtn.onclick = () => {
+          if (transDiv.style.display === "none" || transDiv.style.display === "") {
+            transDiv.style.display = "block";
+            transBtn.textContent = "Transkript ausblenden";
+          } else {
+            transDiv.style.display = "none";
+            transBtn.textContent = "Transkript anzeigen";
+          }
+        };
+
+        ctrl.appendChild(listenBtn);
+        ctrl.appendChild(transBtn);
+        audioBox.appendChild(ctrl);
+        audioBox.appendChild(transDiv);
+        audioContainer.appendChild(audioBox);
+      }
+
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => checkAnswer(i);
+        optionsContainer.appendChild(btn);
+      });
+
+      feedbackContainer.innerHTML = "";
+      nextBtn.style.display = "none";
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      
+      const q = filteredQuestions[currentIndex];
+      const allBtns = optionsContainer.querySelectorAll(".opt-btn");
+      const letters = ["A", "B", "C", "D"];
+      
+      allBtns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correctIndex) {
+          btn.classList.add("correct");
+        } else if (i === selectedIndex && selectedIndex !== q.correctIndex) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("disabled");
+        }
+      });
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        score++;
+        scoreValEl.textContent = score;
+      }
+
+      const fb = document.createElement("div");
+      fb.className = "feedback " + (isCorrect ? "ok" : "err");
+      fb.innerHTML = `
+        <div class="head">${isCorrect ? "Richtig gelöst! (+1 Punkt)" : `Nicht ganz – richtig ist ${letters[q.correctIndex]}: „${q.options[q.correctIndex]}“.`}</div>
+        <div class="desc">${q.explanation}</div>
+      `;
+      feedbackContainer.appendChild(fb);
+
+      nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+      stopSpeech();
+      currentIndex++;
+      if (currentIndex < filteredQuestions.length) {
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      questionView.style.display = "none";
+      resultView.style.display = "block";
+      finalScoreEl.textContent = score;
+      finalMaxEl.textContent = filteredQuestions.length;
+    }
+
+    function restartQuiz() {
+      stopSpeech();
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    nextBtn.onclick = nextQuestion;
+    document.getElementById("reset-btn").onclick = restartQuiz;
+
+    // Initial starten
+    renderCategories();
+    renderQuestion();
+  </script>
+</body>
+</html>
